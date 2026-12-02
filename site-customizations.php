@@ -791,6 +791,7 @@ if (!function_exists('capa_ortodonti_kume')) {
             'temporomandibuler-eklem-tme-tmeb-tedavisi',
             'cene-eklemi-bozukluklari',
             'distraksiyon-osteogenezi',
+            'ortodonti', /* 2 Ara 2026: hub da kutuyu gosterir -> fiyat yazisina hub'dan link (kendine link vermez) */
         );
     }
 }
@@ -807,8 +808,15 @@ if (!function_exists('capa_ic_link_blogu')) {
                   'not'  => 'Görünmez plakla tedavi kimlere uygun, nasıl ilerler'),
             array('yol' => '/dis-teli-fiyatlari-belirlenmesi-ve-etkileyen-faktorler/',
                   'slug' => 'dis-teli-fiyatlari-belirlenmesi-ve-etkileyen-faktorler',
-                  'capa' => 'Diş teli tedavisinde maliyeti belirleyen faktörler',
+                  'capa' => 'Diş teli fiyatlarını belirleyen faktörler', // 2 Ara 2026: anchor sorgu diline yaklastirildi
                   'not'  => 'Braket türü, tedavi süresi ve çene kapsamının etkisi'),
+            /* 2 Ara 2026: kume yazilarindan (ozellikle fiyat yazisindan) yas grubu sayfalarina baglanti */
+            array('yol' => '/cocuk-ortodontisi/', 'slug' => 'cocuk-ortodontisi',
+                  'capa' => 'Çocuk ortodontisi',
+                  'not'  => 'Çocuklarda ilk ortodonti kontrolü ve erken dönem tedavi'),
+            array('yol' => '/eriskin-ortodontisi/', 'slug' => 'eriskin-ortodontisi',
+                  'capa' => 'Erişkin ortodontisi',
+                  'not'  => 'Yetişkinlerde diş teli ve şeffaf plak seçenekleri'),
         );
 
         $satir = '';
