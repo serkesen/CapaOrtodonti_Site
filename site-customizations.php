@@ -78,8 +78,25 @@ add_action('wp_head', function () {
 }, 100);
 
 /* capa-dentist-schema: Dentist (LocalBusiness) JSON-LD - lokal SEO. Yalniz ana sayfada. GBP ile hizali NAP. */
+/* 2 Ara 2026 (capa-yerel-seo): sema artik ana sayfa + iletisim (5107) sayfasinda.
+   Eklenen: areaServed, knowsAbout (tedavi adlari), employee (hekim Person referanslari).
+   Hekimler YALNIZ adla — unvan / uzmanlik alani BILINCLI olarak semaya yazilmiyor (Serdar kararı). */
+function capa_hekimler() {
+    return array(
+        'dr-dt-semra-can-erkesen'     => 'Semra Can Erkesen',
+        'dt-ozgur-yildiz'             => 'Özgür Yıldız',
+        'dr-dt-muhammet-furkan-ozden' => 'Muhammet Furkan Özden',
+        'dr-kubra-bozaci'             => 'Kübra Bozacı',
+        'dt-sahra-yildirimer'         => 'Sahra Yıldırımer',
+    );
+}
 add_action('wp_head', function () {
-    if (!is_front_page()) return;
+    if (!is_front_page() && !is_page(5107)) return;
+    $calisanlar = array();
+    foreach (capa_hekimler() as $slug => $ad) {
+        $u = 'https://capaortodonti.com/' . $slug . '/';
+        $calisanlar[] = array('@type' => 'Person', '@id' => $u . '#person', 'name' => $ad, 'url' => $u);
+    }
     $schema = array(
         '@context' => 'https://schema.org',
         '@type' => 'Dentist',
@@ -110,9 +127,40 @@ add_action('wp_head', function () {
             'https://www.instagram.com/capaortodonti/',
             'https://twitter.com/capaortodonti',
         ),
+        'areaServed' => array(
+            array('@type' => 'AdministrativeArea', 'name' => 'Fatih'),
+            array('@type' => 'City', 'name' => 'İstanbul'),
+        ),
+        'knowsAbout' => array('Ortodonti', 'Diş teli', 'Şeffaf plak', 'İmplant tedavisi', 'Protez tedavisi', 'Kanal tedavisi', 'Diş eti tedavisi', 'Çocuk diş hekimliği', 'Gülüş tasarımı', 'Diş beyazlatma'),
+        'employee' => $calisanlar,
     );
     echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "
 ";
+}, 99);
+
+/* capa-hekim-schema (2 Ara 2026): hekim sayfalarinda Person JSON-LD — hekimi klinige (worksFor) baglar.
+   Yalniz ad + sayfa + klinik. Unvan / uzmanlik YOK (Serdar kararı). */
+add_action('wp_head', function () {
+    if (!is_page()) return;
+    $obj = get_queried_object();
+    if (!$obj || empty($obj->post_name)) return;
+    $h = capa_hekimler();
+    if (!isset($h[$obj->post_name])) return;
+    $u = 'https://capaortodonti.com/' . $obj->post_name . '/';
+    $schema = array(
+        '@context' => 'https://schema.org',
+        '@type' => 'Person',
+        '@id' => $u . '#person',
+        'name' => $h[$obj->post_name],
+        'url' => $u,
+        'worksFor' => array(
+            '@type' => 'Dentist',
+            '@id' => 'https://capaortodonti.com/#dentist',
+            'name' => 'Özel Çapa Ortodonti Diş Polikliniği',
+            'url' => 'https://capaortodonti.com/',
+        ),
+    );
+    echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
 }, 99);
 
 /* capa-faq-system: Tek kaynak FAQ - gorunur SSS (the_content) + FAQPage schema (wp_head). Gorunur metin ile schema birebir ayni. */
