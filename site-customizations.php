@@ -262,6 +262,43 @@ add_filter('wpseo_title', function ($title) {
 });
 
 
+/* capa-yerel-seo-meta (2 Ara 2026): tedavi sayfasi title/meta TEK KAYNAK burasi.
+   Yoast kutusundaki deger ezilir — degisiklik burada yapilir.
+   Neden: 10 tedavi sayfasinin 8'inde basliklarda konum yoktu; yerel aramalarda
+   (Fatih / Capa) sayfa ile konum arasindaki bag kurulmuyordu. Mevzuat: fiyat,
+   ustunluk, garanti ifadesi yok (beyazlatma basligindaki "Fiyatlari 2026" 30 Tem
+   kararıyla korunuyor). */
+function capa_yerel_seo_harita() {
+    static $h = null;
+    if ($h !== null) return $h;
+    $h = array(
+        'implant-tedavisi' => array('İmplant Tedavisi Fatih, İstanbul | Çapa Ortodonti', 'Fatih Çapa\'daki kliniğimizde implant tedavisi: muayene, planlama ve iyileşme süreci. Şehremini\'deyiz, online randevu ile gün ve saatinizi seçin.'),
+        'protez-tedavisi' => array('Protez Tedavisi Fatih, İstanbul | Çapa Ortodonti', 'Fatih Çapa\'da sabit ve hareketli protez seçenekleri, tedavi süreci ve bakım. Şehremini\'deki kliniğimizden online randevu alabilirsiniz.'),
+        'kanal-tedavisi-endodonti' => array('Kanal Tedavisi (Endodonti) Fatih, İstanbul | Çapa Ortodonti', 'Kanal tedavisi nedir, nasıl yapılır, sonrasında nelere dikkat edilir? Fatih Çapa\'daki kliniğimizde muayene için online randevu alın.'),
+        'periodontoloji-dis-eti-tedavisi' => array('Diş Eti Tedavisi Fatih, İstanbul | Çapa Ortodonti', 'Diş eti kanaması, çekilmesi ve iltihabında tedavi seçenekleri. Fatih Çapa\'daki kliniğimizde muayene için online randevu alabilirsiniz.'),
+        'cocuk-dis-hekimligi-pedodonti-istanbul' => array('Çocuk Diş Hekimliği (Pedodonti) Fatih | Çapa Ortodonti', 'Süt dişlerinden ilk ortodonti kontrolüne çocuklar için diş tedavileri. Fatih Çapa\'daki kliniğimizde online randevu ile gün seçin.'),
+        'gulus-tasarimi' => array('Gülüş Tasarımı Fatih, İstanbul | Çapa Ortodonti', 'Gülüş tasarımı nedir, hangi yöntemler kullanılır, süreç nasıl işler? Fatih Çapa\'daki kliniğimizde ön görüşme için online randevu alın.'),
+        'dis-beyazlatma-yontemleri' => array('Diş Beyazlatma Fatih | Yöntemleri, Fiyatları 2026 — Çapa', 'Klinikte ve evde diş beyazlatma yöntemleri, süreç ve dikkat edilecekler. Fatih Çapa\'daki kliniğimizde online randevu alabilirsiniz.'),
+        'all-on-four-implant' => array('All-on-Four İmplant Fatih, İstanbul | Çapa Ortodonti', 'All-on-Four implant kimlere uygun, süreç nasıl işler? Fatih Çapa\'daki kliniğimizde muayene ve planlama için online randevu alın.'),
+    );
+    return $h;
+}
+function capa_yerel_seo_deger($idx) {
+    if (!is_page()) return null;
+    $obj = get_queried_object();
+    if (!$obj || empty($obj->post_name)) return null;
+    $h = capa_yerel_seo_harita();
+    return isset($h[$obj->post_name]) ? $h[$obj->post_name][$idx] : null;
+}
+foreach (array('wpseo_title' => 0, 'wpseo_opengraph_title' => 0, 'wpseo_metadesc' => 1, 'wpseo_opengraph_desc' => 1) as $capa_f => $capa_i) {
+    add_filter($capa_f, function ($v) use ($capa_i) {
+        $y = capa_yerel_seo_deger($capa_i);
+        return $y !== null ? $y : $v;
+    }, 20);
+}
+unset($capa_f, $capa_i);
+
+
 /* ============================================================================
  * capa-randevu-ozet — DentSoft randevu ÖZETİ (26 Tem 2026)
  *
